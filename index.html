@@ -1,286 +1,153 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>FORMICA LEGION</title>
-  <link href="https://fonts.googleapis.com/css2?family=Orbit:wght@800&display=swap" rel="stylesheet">
-  <style>
-    html,body { height:100%; margin:0; padding:0; font-family:'Orbit','Noto Sans KR',sans-serif; background:#000; }
-    body { min-height:100vh; min-width:100vw; overflow-x:hidden; }
-    /* 배경영상 */
-    #bgVideo {
-      position:fixed; left:0; top:0; width:100vw; height:100vh;
-      min-width:100vw; min-height:100vh;
-      object-fit:cover; z-index:-2; background:#000;
-      filter:brightness(0.96) contrast(1.12) blur(0.4px);
-      pointer-events:none;
-    }
-    body::after {
-      content:''; position:fixed; left:0; top:0; width:100vw; height:100vh; z-index:-1;
-      background:rgba(0,0,0,0.34); pointer-events:none;
-    }
-    /* 인트로 */
-    #introOverlay {
-      position:fixed;z-index:2001;left:0;top:0;width:100vw;height:100vh;
-      background:#000;display:flex;align-items:center;justify-content:center;
-      transition:opacity .7s;animation:introIn 1s;
-    }
-    @keyframes introIn {from{opacity:0;}to{opacity:1;}}
-    #introVideo {width:100vw;height:100vh;object-fit:cover;background:#000;}
-    #skipIntro {
-      position:absolute;right:5vw;bottom:7vh;z-index:2002;
-      background:rgba(30,0,0,.85);border:2px solid #ff2c2c;border-radius:15px;
-      color:#fffbec;font-weight:700;padding:7px 16px;font-size:0.92rem;letter-spacing:.09em;
-      cursor:pointer;text-shadow:0 0 8px #ff2c2c99;box-shadow:0 0 16px #ff2c2c55;transition:.17s;
-    }
-    #skipIntro:hover {filter:brightness(1.13) drop-shadow(0 0 6px #ff2c2c);color:#ffe800;}
-    /* 모바일에서 스킵버튼 더 작게 */
-    @media (max-width:700px) {
-      #skipIntro { font-size:0.81rem; padding:6px 12px; right:3vw; bottom:5vh; border-radius:11px;}
-    }
-    /* 홈 UI */
-    .header-bar, .main-stack, .nav-bottom { opacity:0; visibility:hidden; transition:opacity .4s; }
-    .show-home { opacity:1 !important; visibility:visible !important; transition:opacity .4s;}
-    .header-bar {
-      position:fixed; left:0; top:0; width:100vw; height:60px; z-index:110;
-      display:flex; align-items:center; justify-content:space-between;
-      padding:0 12px 0 8px;
-      background:rgba(20,0,0,0.07);
-      pointer-events:none;
-      box-sizing: border-box;
-      user-select:none;
-    }
-    .header-btn { pointer-events:auto; }
-    .bgm-float-btn {
-      background:rgba(20,0,0,0.95); color:#ffe800; border-radius:100px;
-      border:2px solid #ff2c2c; padding:6px 13px 6px 10px; font-size:1.01rem; font-weight:900;
-      box-shadow:0 0 13px #ff2c2c77,0 0 6px #ffe800cc;
-      cursor:pointer; transition:.13s; display:flex; align-items:center; gap:7px;
-      text-shadow:0 0 10px #ffbb00;
-      filter:drop-shadow(0 0 7px #ffbb0099);
-      opacity:1; pointer-events:auto;
-      border-width:1.7px; margin-top:0; margin-left:0;
-      height:40px; min-width:40px;
-      z-index:120;
-    }
-    .sns-menu-btn {
-      width:44px; height:44px;
-      display:flex; flex-direction:column; align-items:center; justify-content:center;
-      background:rgba(0,0,0,0.11); border:none; border-radius:13px; cursor:pointer;
-      box-shadow:0 0 13px #ffe800bb,0 0 0px #ff2c2c77;
-      transition:.15s; position:relative; pointer-events:auto;
-      z-index:120; margin-top:0; margin-right:0;
-    }
-    .sns-bar {
-      width:23px; height:4px; background:linear-gradient(90deg,#ffe800,#ff2c2c 90%); border-radius:5px;
-      margin:3px 0; box-shadow:0 0 7px #ffbb00a7; transition:.13s;
-    }
-    .sns-modal {
-      position:fixed; top:60px; right:15px; z-index:200;
-      background:#140800f5;
-      border-radius:16px; padding:19px 22px 17px 22px;
-      box-shadow:0 0 22px #ffe800d9, 0 0 44px #ff2c2c33;
-      display:none; flex-direction:column; gap:16px; min-width:145px;
-      border:2px solid #ffe800a7;
-      animation:modalIn .42s;
-      align-items: flex-start;
-    }
-    @keyframes modalIn {from{opacity:0;transform:translateY(-26px) scale(.94);}to{opacity:1;transform:translateY(0) scale(1);}}
-    .sns-modal a {
-      color:#fffbec; font-weight:700; font-size:1.11em; text-decoration:none; display:flex; align-items:center; gap:10px;
-      transition:.14s; padding:2px 0;
-      text-shadow:0 0 9px #ffe800a7, 0 0 13px #0ff5;
-      border-bottom:1px solid #ffbb0033; width:100%;
-    }
-    .sns-modal a:last-child {border-bottom:none;}
-    .sns-modal a:hover {color:#ffe800; text-shadow:0 0 17px #ff2c2c;}
-    .main-stack {
-      width:100vw; min-height:100vh;
-      display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
-      z-index:2;
-      padding-top:13vh;
-      position:relative;
-    }
-    .logo-glow { margin-bottom:2vh; display:flex; flex-direction:column; align-items:center;
-      animation:logo-pop 2s infinite alternate;}
-    @keyframes logo-pop {0%{filter:drop-shadow(0 0 17px #ffe800cc);}100%{filter:drop-shadow(0 0 44px #ff2c2c);}}
-    .logo-glow img { width:88px; max-width:28vw; border-radius:17px; box-shadow:0 0 30px #fd9b1b80,0 0 7px #000; background:#18100060;}
-    .main-title { margin-top:8px; font-size:3.1rem; font-weight:900;
-      background:linear-gradient(90deg,#ffe800 8%,#ff2c2c 80%,#0ff 120%);
-      background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
-      text-shadow:0 0 48px #ffbb00,0 0 23px #ff2c2c99;
-      filter:drop-shadow(0 0 28px #00ffeaaa); animation:title-neon 1.7s infinite alternate; text-align:center; line-height:1.06;}
-    @keyframes title-neon {0%{filter:drop-shadow(0 0 18px #ffe800bb);}100%{filter:drop-shadow(0 0 48px #00eaffcc);}}
-    .slogan { margin-top:9px; margin-bottom:1px; font-size:2.1rem; color:#ffe800; font-weight:800;
-      text-shadow:0 0 22px #ff2c2c88, 0 0 35px #ffe800cc;
-      animation: slogan-fade 1.6s infinite alternate; letter-spacing:0.01em; text-align:center; filter:drop-shadow(0 0 23px #0ff7); line-height:1.10;}
-    @keyframes slogan-fade {0%{filter:brightness(1);}100%{filter:brightness(1.22);}}
-    .desc-card { margin-top:32px; margin-bottom:18px; background:rgba(12,0,0,0.95); border-radius:21px;
-      box-shadow:0 0 33px #ff2c2c66, 0 0 30px #00fff6cc inset; border:2.7px solid #ffe800b3;
-      padding:25px 17px 22px 17px; max-width:430px; min-width:200px; color:#fffde7; font-size:1.13rem;
-      font-weight:500; text-align:center; line-height:1.85; position:relative; z-index:2; letter-spacing:0.01em;
-      filter:drop-shadow(0 0 21px #ffbb0035); font-family:'Orbit','Noto Sans KR',sans-serif;}
-    .desc-card strong, .desc-card em { color:#ffe800; font-weight:900; text-shadow:0 0 9px #ff2c2c70, 0 0 12px #ffbb00; }
-    .desc-card .hashtag { color:#0ff; font-weight:700; letter-spacing:0.04em;
-      text-shadow:0 0 7px #ffe80099,0 0 8px #00fff6; font-size:1.04em; margin-top:15px; display:block;}
-    .nav-bottom { position:fixed; left:0; bottom:0; width:100vw; z-index:120;
-      display:flex; justify-content:space-around; align-items:center;
-      background:rgba(18,0,0,0.97); box-shadow:0 0 18px #ff2c2c77,0 0 8px #ffe800cc;
-      border-radius:18px 18px 0 0; padding:7px 0 5px 0; border-top:2.1px solid #ffe800b3;
-      font-family:'Orbit','Noto Sans KR',sans-serif; animation:navIn 0.8s; gap:4px;}
-    @keyframes navIn {from{transform:translateY(100%);}to{transform:translateY(0);}}
-    .nav-btn { flex:1; background:linear-gradient(90deg,#ff2c2c,#ffe800 80%); margin:0 4px; border:none;
-      border-radius:16px; color:#111; font-weight:800; font-size:1.07rem; box-shadow:0 0 13px #ffbb00,0 0 9px #ffe80033;
-      padding:8px 0; display:flex; flex-direction:column; align-items:center; justify-content:center;
-      cursor:pointer; transition:.13s; text-shadow:0 0 6px #fff6,0 0 10px #ffe80088; letter-spacing:.02em; min-width:0;}
-    .nav-btn:active {filter:brightness(1.19);}
-    .nav-btn .icon {font-size:1.25em; margin-bottom:2px;}
-    @media (max-width:700px) {
-      .main-title{font-size:2rem;}
-      .slogan{font-size:1.1rem;}
-      .desc-card{font-size:0.97rem; padding:13px 7px;}
-      .logo-glow img{width:54px;}
-      .nav-btn{font-size:0.91rem; padding:7px 0;}
-      .nav-bottom{gap:1px;}
-      .main-stack{padding-top:8vh;}
-      .header-bar{height:54px;}
-      .sns-menu-btn,.bgm-float-btn{height:36px;min-width:36px;}
-      .sns-modal{top:54px;}
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operation | MetaToRI World</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+    <style>
+        :root {
+            --bg: #000000;
+            --text: #ffffff;
+            --accent: #007aff;
+            --header-h: 80px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Pretendard', sans-serif;
+            line-height: 1.8;
+            overflow-x: hidden;
+            word-break: keep-all;
+        }
+
+        /* 공통 헤더 */
+        header {
+            position: fixed; top: 0; width: 100%; height: var(--header-h);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 5vw; z-index: 1000; mix-blend-mode: difference;
+        }
+        .brand-nav { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; }
+        .brand-nav img { height: 24px; width: auto; }
+        .brand-label { font-weight: 900; font-size: 0.85rem; letter-spacing: 0.3em; text-transform: uppercase; }
+        .back-link { text-decoration: none; color: #fff; font-size: 0.75rem; font-weight: 600; opacity: 0.5; }
+
+        /* 애니메이션 */
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* 섹션 공통 */
+        section { padding: 15vh 10vw; max-width: 1100px; margin: 0 auto; }
+        .section-label { font-size: 0.7rem; letter-spacing: 0.5em; color: var(--accent); margin-bottom: 40px; font-weight: 800; text-transform: uppercase; display: block; }
+
+        /* 가이드 그리드 */
+        .guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-bottom: 10vh; }
+        .guide-title { font-size: 2rem; font-weight: 800; line-height: 1.4; margin-bottom: 20px; }
+        .guide-desc { font-size: 1.1rem; opacity: 0.7; font-weight: 300; }
+
+        /* 정책 카드 */
+        .policy-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .policy-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); padding: 40px; border-radius: 20px; }
+        .policy-num { font-family: serif; font-style: italic; font-size: 1.5rem; opacity: 0.2; display: block; margin-bottom: 20px; }
+        .policy-h { font-size: 1.2rem; font-weight: 800; margin-bottom: 15px; }
+        .policy-p { font-size: 0.95rem; opacity: 0.5; line-height: 1.6; }
+
+        /* AI & 가치 섹션 */
+        .value-section { background: #080808; text-align: center; padding: 15vh 10vw; border-top: 1px solid rgba(255,255,255,0.05); }
+        .value-title { font-size: clamp(1.5rem, 4vw, 2.5rem); font-weight: 800; margin-bottom: 30px; letter-spacing: -0.02em; }
+        .value-p { font-size: 1.1rem; opacity: 0.6; max-width: 700px; margin: 0 auto; }
+
+        /* 하단 내비 */
+        .footer-nav { padding: 15vh 5vw; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); }
+        .footer-label { font-size: 0.7rem; letter-spacing: 0.5em; opacity: 0.4; display: block; margin-bottom: 40px; }
+        .home-link {
+            font-size: clamp(2rem, 6vw, 4rem); font-weight: 800; text-decoration: none; color: inherit; transition: 0.4s;
+        }
+        .home-link:hover { color: var(--accent); }
+
+        @media (max-width: 800px) {
+            .guide-grid { grid-template-columns: 1fr; gap: 30px; }
+            section { padding: 10vh 8vw; }
+        }
+    </style>
 </head>
 <body>
-  <!-- 홈 배경 영상 -->
-  <video id="bgVideo" autoplay loop muted playsinline>
-    <source src="https://github.com/formicahg/HG/raw/main/background%20.mp4" type="video/mp4">
-  </video>
-  <!-- 인트로 -->
-  <div id="introOverlay">
-    <video id="introVideo" src="https://github.com/formicahg/HG/raw/main/Intro%20.mp4" autoplay playsinline muted></video>
-    <button id="skipIntro">인트로 건너뛰기</button>
-  </div>
-  <!-- 홈 상단바 -->
-  <div class="header-bar">
-    <button class="bgm-float-btn header-btn" id="bgmToggle"><span id="bgmIcon">🔈</span></button>
-    <button class="sns-menu-btn header-btn" id="snsBtn" aria-label="SNS Menu">
-      <div class="sns-bar"></div>
-      <div class="sns-bar"></div>
-      <div class="sns-bar"></div>
-    </button>
-    <div class="sns-modal" id="snsModal">
-      <a href="https://t.me/FormicaLegion" target="_blank">🐜 텔레그램</a>
-      <a href="https://instagram.com/formicalegion" target="_blank">📸 인스타그램</a>
-      <a href="https://x.com/FormicaLegion" target="_blank">𝕏 트위터</a>
-      <a href="https://formicahg.tistory.com" target="_blank">📝 블로그</a>
-    </div>
-  </div>
-  <!-- 중앙 상단 로고+타이틀+슬로건+설명 -->
-  <div class="main-stack">
-    <div class="logo-glow">
-      <img src="https://github.com/formicahg/HG/raw/main/Logo%20.png" alt="Formica Legion 로고">
-    </div>
-    <div class="main-title">FORMICA LEGION</div>
-    <div class="slogan">Think Big. Carry Big.</div>
-    <div class="desc-card">
-      <strong>Formica Legion — 포르미카 레기온</strong><br><br>
-      코인을 등에 짊어지고, 오늘도 전진하는 <em>개미들의 군단</em>.<br>
-      우리는 <strong>작지만 뭉치면 강합니다.</strong><br>
-      정보를 공유하고, 짐을 나누고, 시장을 함께 걷는 커뮤니티.<br>
-      <span style="color:#00fff6;font-weight:700;">지식도, 밈도, 감성도 함께 운반합니다.</span>
-      <br><br>
-      <span style="color:#ffe800;font-weight:900;">
-        코인 시장에서 살아남고 싶은 개미라면,<br>
-        <span style="color:#ff2c2c;">지금 바로 포르미카 레기온에 합류하세요.</span>
-      </span>
-      <span class="hashtag">#FormicaLegion #포르미카레기온 #개미군단</span>
-    </div>
-  </div>
-  <!-- 하단 네비게이션 -->
-  <nav class="nav-bottom">
-    <button class="nav-btn" onclick="window.open('https://t.me/FormicaLegion')">
-      <span class="icon">🚀</span>합류
-    </button>
-    <button class="nav-btn" onclick="window.open('https://formicahg.tistory.com')">
-      <span class="icon">📰</span>뉴스
-    </button>
-    <button class="nav-btn" onclick="window.open('https://x.com/FormicaLegion')">
-      <span class="icon">🐦</span>팔로우
-    </button>
-    <button class="nav-btn" onclick="window.open('mailto:formicahg@gmail.com')">
-      <span class="icon">💬</span>문의
-    </button>
-  </nav>
-  <!-- 배경 음악 -->
-  <audio id="bgmAudio" src="https://github.com/formicahg/HG/raw/main/%ED%8F%AC%EB%A5%B4%EB%AF%B8%EC%B9%B4%20%EB%A0%88%EA%B8%B0%EC%98%A8.mp3" loop></audio>
-  <script>
-    // 인트로 끝날 때만 홈 UI 보이기!
-    const introOverlay = document.getElementById('introOverlay');
-    const introVideo = document.getElementById('introVideo');
-    const skipIntro = document.getElementById('skipIntro');
-    function showHome() {
-      introOverlay.style.opacity='0';
-      setTimeout(()=>{
-        introOverlay.style.display='none';
-        // 홈 UI 보이기
-        document.querySelector('.header-bar').classList.add('show-home');
-        document.querySelector('.main-stack').classList.add('show-home');
-        document.querySelector('.nav-bottom').classList.add('show-home');
-      },500);
-    }
-    introVideo.onended = showHome;
-        skipIntro.onclick = showHome;
 
-        // BGM 버튼
-        const bgmBtn = document.getElementById('bgmToggle');
-        const bgmAudio = document.getElementById('bgmAudio');
-        let bgmOn = false;
-        bgmBtn.onclick = function() {
-          if(bgmOn){
-            bgmAudio.pause();
-            bgmBtn.innerHTML = '<span id="bgmIcon">🔈</span>';
-            bgmOn = false;
-          }else{
-            bgmAudio.play();
-            bgmBtn.innerHTML = '<span id="bgmIcon">🔊</span>';
-            bgmOn = true;
-          }
-        };
-        // 모바일 자동재생 허용
-        document.body.addEventListener('click',function autoPlayBgm(){
-          if(bgmOn && bgmAudio.paused) bgmAudio.play();
-          document.body.removeEventListener('click',autoPlayBgm);
-        });
+    <header>
+        <a href="directory.html" class="brand-nav">
+            <img src="https://raw.githubusercontent.com/metatoriworld/Logo/main/WhiteLogo.png" alt="MTW Logo">
+            <span class="brand-label">MetaToRI World</span>
+        </a>
+        <a href="directory.html" class="back-link">CLOSE</a>
+    </header>
 
-        // SNS 햄버거버튼 & 네온 모달
-        const snsBtn = document.getElementById('snsBtn');
-        const snsModal = document.getElementById('snsModal');
-        let snsOpen = false;
-        snsBtn.onclick = function(e) {
-          e.stopPropagation();
-          if(!snsOpen){
-            snsModal.style.display = 'flex';
-            snsModal.style.animation = 'modalIn .42s';
-            snsOpen = true;
-          }else{
-            snsModal.style.display = 'none';
-            snsOpen = false;
-          }
-        };
-        // 모달 바깥 클릭시 닫기 (모바일 터치 포함)
-        document.addEventListener('click', function(e){
-          if(snsOpen && !snsModal.contains(e.target) && e.target!==snsBtn){
-            snsModal.style.display = 'none';
-            snsOpen = false;
-          }
-        });
-        // ESC로도 닫기
-        document.addEventListener('keydown',function(e){
-          if(e.key==="Escape" && snsOpen){
-            snsModal.style.display = 'none';
-            snsOpen = false;
-          }
-        });
-      </script>
-    </body>
-    </html>
+    <main>
+        <section class="reveal">
+            <span class="section-label">01 Logging</span>
+            <div class="guide-grid">
+                <h2 class="guide-title">모든 꿈은 <br>남겨질 가치가 있습니다.</h2>
+                <div class="guide-desc">
+                    <p style="margin-bottom: 20px;">꿈의 형식에는 제한이 없습니다. 길게 서술해도 되고, 단 한 단어만 남겨도 좋습니다.</p>
+                    <p>사용자는 자신의 감각에 따라 계절, 월, 시간을 선택하며 스스로의 감정을 표현합니다.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="reveal" style="background: #050505; max-width: 100%;">
+            <div style="max-width: 1100px; margin: 0 auto;">
+                <span class="section-label">02 Archive Policy</span>
+                <div class="policy-wrap">
+                    <div class="policy-card">
+                        <span class="policy-num">01</span>
+                        <h3 class="policy-h">비공개 원칙</h3>
+                        <p class="policy-p">꿈의 원문은 기록되지만 기본적으로 외부에 공개되지 않습니다. 동의한 경우에만 별도의 아카이브로 관리됩니다.</p>
+                    </div>
+                    <div class="policy-card">
+                        <span class="policy-num">02</span>
+                        <h3 class="policy-h">분석 결과</h3>
+                        <p class="policy-p">모든 꿈은 이야기의 제목, 본문, 그리고 감정의 색(별)이라는 세 가지 결과물로 변환되어 남습니다.</p>
+                    </div>
+                    <div class="policy-card">
+                        <span class="policy-num">03</span>
+                        <h3 class="policy-h">존중과 비판단</h3>
+                        <p class="policy-p">메타토리 월드는 꿈을 평가하거나 옳고 그름을 판단하지 않습니다. 모든 흔적을 있는 그대로 존중합니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="value-section reveal">
+            <span class="section-label">03 Role of AI</span>
+            <h2 class="value-title">AI는 기록을 돕는 도구입니다.</h2>
+            <p class="value-p">
+                AI는 꿈을 대신 말하는 존재가 아닙니다. <br>
+                우리의 세계관과 기준에 따라 사용자의 소중한 기록을 돕는 조력자로서 존재합니다.
+            </p>
+        </div>
+
+        <section class="reveal" style="text-align: center;">
+            <p class="guide-desc" style="opacity: 1; font-weight: 500;">
+                이 세계에서 모든 꿈은 <br>
+                남겨질 가치가 있다는 전제 위에서 운영됩니다.
+            </p>
+        </section>
+
+        <div class="footer-nav reveal">
+            <span class="footer-label">EXPLORE COMPLETE</span>
+            <a href="directory.html" class="home-link">BACK TO INDEX</a>
+        </div>
+    </main>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
